@@ -5,9 +5,6 @@ on:
     - cron: "17 */6 * * *"
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 jobs:
   check-releases:
     runs-on: ubuntu-latest
@@ -16,19 +13,23 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Restore cached release state
+        id: release-state-restore
+        uses: actions/cache/restore@v4
+        with:
+          path: state/releases.json
+          key: release-state-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            release-state-
+
       - name: Check release pages and notify Discord
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
         run: bash ./scripts/check_releases.sh
 
-      - name: Commit updated state
-        run: |
-          if [[ -z "$(git status --porcelain -- state/releases.json)" ]]; then
-            exit 0
-          fi
-
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add state/releases.json
-          git commit -m "chore: update tracked release state"
-          git push
+      - name: Save release state cache
+        if: success() && hashFiles('state/releases.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: state/releases.json
+          key: release-state-${{ github.run_id }}-${{ github.run_attempt }}
