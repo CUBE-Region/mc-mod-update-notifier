@@ -11,11 +11,11 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Restore cached release state
         id: release-state-restore
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v5
         with:
           path: state/releases.json
           key: release-state-${{ github.run_id }}-${{ github.run_attempt }}
@@ -29,7 +29,7 @@ jobs:
 
       - name: Save release state cache
         if: success() && hashFiles('state/releases.json') != ''
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v5
         with:
           path: state/releases.json
           key: release-state-${{ github.run_id }}-${{ github.run_attempt }}
