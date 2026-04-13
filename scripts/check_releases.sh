@@ -262,7 +262,7 @@ main() {
   require_command perl
 
   tmp_dir="$(mktemp -d)"
-  trap 'rm -rf "$tmp_dir"' EXIT
+  trap "rm -rf -- '$tmp_dir'" EXIT
   next_state_file="$tmp_dir/releases.json"
 
   miniaturia_html="$(fetch_html "$MINIATURIA_URL")"
